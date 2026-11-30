@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Jim Cramer Analysis</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./data.js"></script>
+<script defer src="./cash-fill-data.js"></script>
+<script defer src="./world-6040-data.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap mast">
+<nav aria-label="Page navigation"><a href="#overview">Overview</a><a href="#metrics">Metrics</a><a href="#method">Methodology</a></nav>
+<label class="theme" for="theme">Appearance</label>
+<select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</div></header>
+<main class="wrap" id="overview">
+<section class="intro">
+<h1>Jim Cramer Analysis</h1>
+</section>
+<section class="performance" aria-labelledby="chart-title">
+<div class="chart-head">
+<div><h2 id="chart-title">Growth over time</h2><p id="period" class="period"></p></div>
+<div id="ranges" class="seg" role="group" aria-label="Chart and metrics period"><button type="button" data-years="1">1Y</button><button type="button" data-years="3">3Y</button><button type="button" data-years="5">5Y</button><button type="button" data-years="0" aria-pressed="true">All</button></div>
+</div>
+<div class="chart-options">
+<label class="hold-control">Holding period <select id="holding"><option value="20" selected>20 sessions</option></select></label>
+<button type="button" class="cash-fill" id="cash-fill" aria-pressed="false">Fill cash days with SPY</button>
+<details class="chart-settings"><summary>Settings</summary>
+<div class="chart-tools">
+<label>Starting capital <select id="capital"><option value="1000">$1,000</option><option selected value="10000">$10,000</option><option value="100000">$100,000</option><option value="1000000">$1,000,000</option></select></label>
+<label>Call coverage <select id="universe"><option value="full">All recorded tickers</option><option value="covered" selected>Fully priced tickers</option><option value="matched">Matched across holding periods</option></select></label>
+<label>Trading costs <select id="costs"><option value="gross">No costs</option><option value="base" selected>Base costs</option><option value="high">Higher costs</option></select></label>
+<label>Chart view <select id="unit"><option value="return">Total return (%)</option><option value="value">Portfolio value ($)</option><option value="index">Growth of 100</option></select></label>
+</div>
+</details>
+<button type="button" class="export-chart" id="export-chart">Export PNG</button>
+</div>
+<div class="chart-context"><p id="chart-selection"></p></div>
+<p id="export-status" class="export-status" role="status" hidden></p>
+<div id="plot" tabindex="0" role="group" aria-label="Interactive performance chart. Use the left and right arrow keys to inspect daily values. On a touchscreen, tap to pin or clear a date."><canvas aria-hidden="true"></canvas><div id="tip" hidden></div></div>
+<div id="legend" class="legend" role="group" aria-label="Visible portfolios and total returns"></div>
+</section>
+<section id="metrics"><div class="section-head"><h2>Portfolio metrics</h2><p><span id="metric-hold">20-session hold</span> · USD</p></div>
+<button type="button" id="metrics-toggle" class="metrics-toggle" aria-expanded="false" aria-controls="metrics-table">All metrics</button>
+<p id="metrics-scroll-hint" class="metrics-scroll-hint" hidden>Scroll the table for more metrics.</p>
+<div id="metrics-table" class="table-scroll" tabindex="0" role="region" aria-label="Portfolio metrics table"><table><thead><tr><th scope="col">Portfolio</th><th scope="col">End value</th><th id="return-heading" scope="col">Net return</th><th scope="col" class="extra-metric cost-only">Gross return</th><th scope="col" class="extra-metric" title="Difference in cumulative return, in percentage points">vs. SPY</th><th scope="col" class="extra-metric">CAGR</th><th scope="col" class="extra-metric">Volatility</th><th scope="col" class="extra-metric">Sharpe</th><th scope="col" class="extra-metric">Calmar</th><th scope="col" class="extra-metric">Max drawdown</th><th scope="col" class="extra-metric">Longest drawdown</th><th scope="col" class="extra-metric" title="Average long plus short exposure">Gross exp.</th><th scope="col" class="extra-metric" title="Average long minus short exposure">Net exp.</th><th scope="col" class="extra-metric">Up days</th><th scope="col" class="extra-metric">Down days</th><th scope="col" class="extra-metric">Flat days</th><th scope="col" class="extra-metric">Cash days</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="method"><div class="section-head"><h2>Methodology &amp; sources</h2></div>
+<details><summary>Capital and trading rules</summary><p>All portfolios start on the first SPY close with the same capital and no later deposits. SPY stays fully invested. The call portfolios enter at the first session close strictly after a call, then hold for the selected number of close-to-close returns. The default is 20 sessions. The holding-period menu covers 1 to 120 trading sessions. A fresh call resets the holding period and direction. An opposite call closes and reverses the position at its execution close. Conflicting calls executing together close the position. The final portfolio value includes open positions marked at the last available close.</p><p>A light call targets 1% of current equity, a medium call 2%, and a significant call 3%. Repeated calls update one position. Between calls, its value moves with the stock. Exits and trims free capital first. Same-close increases share available funds in proportion to the amount requested. Total long and short exposure is capped at account equity when sizing trades. If price moves take exposure above that cap, the portfolio trims positions proportionally at the next rebalance. A buy goes long and a sell goes short. The inverse portfolios reverse each position. Idle cash earns 0%. The model assumes fractional positions, available borrow, zero fees and slippage, and a zero floor for account equity.</p></details>
+<details><summary>Global 60/40 benchmark</summary><p>The portfolio starts with 60% in the <a href="https://www.ishares.com/uk/individual/en/products/251850/ishares-msci-acwi-ucits-etf">iShares MSCI ACWI UCITS ETF (ISAC)</a> and 40% in the <a href="https://www.ishares.com/uk/individual/en/products/251753/ishares-global-government-bond-ucits-etf">iShares Global Govt Bond UCITS ETF (IGLO)</a>. Both use the issuer’s USD net asset value total returns, with distributions reinvested. IGLO holds G7 government debt.</p><p>The benchmark rebalances at the first shared valuation close of each month. The selected trading rate applies to rebalances. On seven SPY sessions without a published ETF value, the model carries the latest available value forward.</p></details>
+<details><summary>Performance calculations</summary><p>Each selected period rebases the existing strategies to the chosen capital at its first close. CAGR uses elapsed calendar days and a 365.2425-day year. Sharpe uses mean daily return divided by sample daily volatility, annualized with √252 and a 0% risk-free rate. Up, down, and flat days compare consecutive closes. The starting observation is excluded. Undefined metrics appear as a dash.</p><p>Volatility is the sample standard deviation of daily returns, annualized with √252. Maximum drawdown is the largest percentage drop from a previous high. Longest drawdown counts consecutive trading sessions below a previous high, including a drawdown still underway at the end. Calmar divides CAGR by the absolute maximum drawdown. Each uses the selected date range.</p></details>
+<details><summary>Exposure and trading costs</summary><p>Gross exposure adds the size of long and short positions. Net exposure subtracts shorts from longs. Both use account equity before trades and average across sessions in the selected date range. Cash days count sessions with positive equity and no open positions.</p><p>With SPY cash fill enabled, the Cramer portfolios buy SPY when they have no open positions and sell it when a Cramer trade opens. The selected trading fees apply to both switches. The rule uses positions known at the execution close. A flat return can still occur while invested.</p><p>The base scenario charges 5 basis points per dollar traded and 1% annual borrow on short positions. The higher-cost scenario uses 15 basis points and 3%. Trading charges combine spread and slippage and apply to both entries and exits. Short borrow accrues over calendar days. Daily stock returns already include distributions. The SPY benchmark uses its supplied total-return series. Fees are illustrative and assume short shares are available.</p></details>
+<details id="coverage-method"><summary>Source files and coverage</summary><p>SPY uses the supplied SPY_Total_Return_2016-2026.csv as a total-return index. The top 1,000 workbook ranks calls by documentation quality and includes 961 buys and 39 sells. Its selection uses retrospective evidence. The ranked list can sit in cash during periods when the wider archive contains other calls. The all-calls comparison combines the full workbook with an archive supplement for June–November 2022 and October 2025. The supplement includes transcript-coded positive entries and dated calls from CNBC clips and podcast transcripts. The archived transcript classifications use the light sizing tier. Archive coverage varies by year.</p><p>Both call workbooks supply signals. The Excel price workbook combines historical closing prices from public archives. Its Daily returns sheet supplies the backtest. “Fully priced tickers” keeps a ticker only when its return history covers every session it is held for that call set and holding period. Matched coverage keeps the same calls for every holding period within each call set by requiring a ticker to qualify across every period. Applying either coverage rule retrospectively can favor stocks with better records or surviving listings. The comparison can therefore differ from the full strategy. A Cramer series becomes available when every active holding has daily total returns, including dividends and terminal payouts. The dashboard builder reports missing coverage separately for each call set.</p><p>The call workbooks credit Andres Kull’s <a href="https://github.com/andreskull/cramer-mad-money-research">Mad Money research dataset</a>, adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></details>
+</section></main>
+<noscript>Enable JavaScript to view the portfolio comparison.</noscript></body></html>
