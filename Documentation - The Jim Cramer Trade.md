@@ -1,131 +1,120 @@
-# AI Research Terminal
+# Idea
 
-A free, local research terminal for exploring market prices, company financials, macroeconomic data and news.
+I kept seeing the same joke about Jim Cramer’s stock picks on social media. Whatever Cramer predicted, the opposite would happen.
 
-Built with **Python, Streamlit and SQLite**, with a terminal-style interface inspired by Godel and Bloomberg. Designed for personal research without paid data subscriptions or AI API calls.
+<img width="421" height="475" alt="image" src="https://github.com/user-attachments/assets/d556dd71-a49a-4101-84b1-72ade6f7e068" />
 
-## Features
+<img width="1439" height="1708" alt="image" src="https://github.com/user-attachments/assets/aea366a9-8bd0-47f7-8e7b-306600fb865f" />
 
-### Instrument research
 
-- Search by company name or ticker.
-- View daily adjusted price history with fixed chart ranges.
-- Compare cumulative price changes over **1M, 3M, 6M, 1Y, 3Y, 5Y and 10Y**.
-- Explore fundamentals, valuation ratios, margins and growth metrics.
-- Save instruments to a persistent local watchlist.
-- Download price data as CSV.
+I usually scrolled past. Then I saw a post saying Cramer had warned people away from Nvidia just before the stock jumped 30% overnight.
 
-### Financial statements
+That was the last straw. I had to see if the memes were right. Would doing the opposite of what Cramer recommended actually make money? And could it beat simply buying and holding SPY, an ETF that tracks the S&P 500?
 
-View annual and quarterly:
+*Results are at the end of this document.*
 
-- **Income statements:** revenue, gross profit, operating income, earnings, EBITDA and EPS.
-- **Cash flow statements:** operating cash flow, CapEx, free cash flow, dividends and share repurchases.
-- **Balance sheets:** cash, assets, liabilities, equity and debt.
+---
+# Creating the test
 
-Tables include fiscal-quarter labels, YoY and QoQ percentage changes, selectable monetary scales and CSV exports.
+## Creating the portfolios
 
-### Global macro
+### The Jim Cramer portfolio
 
-- World map displaying available government bond yields.
-- Monthly 10-year government benchmark yields for the United States, Canada, Germany, France, the United Kingdom, Italy, Japan and Australia.
-- Commodity futures charts covering oil, precious metals, copper, natural gas, corn and wheat.
-- FRED economic indicators, including interest rates, unemployment, CPI and real GDP.
+I started with an Excel spreadsheet of Jim Cramer’s stock calls from the past ten years.
 
-### News and sentiment
+To evaluate the calls, I used ChatGPT to label each call by ticker, direction, strength, call type, and reported recommendation. I collected the data in an Excel table.
 
-- Public RSS headlines from Google News and Yahoo Finance.
-- Headline deduplication and source links.
-- Lightweight local sentiment scoring with an explanation of how scores are calculated.
+- *Jim Cramer Stock Calls 2016-2026.xlsx*
 
-### AI research packets
+<img width="3420" height="1602" alt="image" src="https://github.com/user-attachments/assets/ac7306d5-c149-4e24-8e5b-a00a923471b7" />
+<img width="1458" height="808" alt="image" src="https://github.com/user-attachments/assets/5b5b9262-f742-4852-8deb-a9660c7b6eee" />
 
-Generate a Markdown research packet containing prices, historical changes, fundamentals, financial statements, headlines and core macroeconomic data.
 
-Upload the packet manually to ChatGPT for further analysis. The app does not call an AI API or require an AI subscription to run.
+Turns out he made a lot of calls. The list contained more than 24,000 calls over ten years.
 
-## Quick start
+Because there were so many, I filtered the list for strong buy or sell recommendations. The new Excel file contains the 1,000 calls that ChatGPT identified as the clearest buy or sell recommendations.
 
-### Requirements
+- *Jim Cramer Top 1000 Buy and Sell Calls.xlsx*
 
-- **Python 3.12** — the validated version.
-- Internet access to retrieve fresh data.
-- A writable local project folder.
+I used both lists to build portfolios, one based on all of Cramer’s calls and one based on the 1,000 clearest.
 
-### macOS / Linux
+### The SPY comparison
 
-Open a terminal in the project folder:
+I used ten years of daily closing prices through November 26, 2026, to create the SPY comparison. I combined the prices in an Excel table that the program uses as a reference.
 
-```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
+- *SPY_Total_Return_2016-2026.csv*
 
-If your `python3` command already uses Python 3.12, you can use it instead of `python3.12`.
+---
 
-### Windows
+## The program itself
 
-Open PowerShell in the project folder:
+I wanted the program to do at least three things.
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+1. Run as a lightweight website on GitHub Pages.
+2. Show each portfolio’s starting and ending values and how many days it gained or lost value.
+3. Show an interactive graph of each portfolio’s returns, along with metrics like the Sharpe ratio and compound annual growth rate (CAGR).
 
-Open **http://127.0.0.1:8501** in your browser.
+I created five portfolios to test.
 
-Stop the app with **Control+C** in the terminal.
+1. A buy-and-hold SPY portfolio
+2. A portfolio following Cramer’s 1,000 clearest stock calls from the past ten years
+3. A portfolio following all of his stock calls from the same period
+4. A portfolio doing the opposite of his 1,000 clearest calls
+5. A portfolio doing the opposite of all his calls
 
-### Starting again
+To create the portfolios, I had to find the price changes for all 2,471 tickers Cramer mentioned. Daily closing prices aren’t perfect for a portfolio simulation, but I thought they were accurate enough for this ten-year test. To upload the data to GitHub, I split it into Excel files smaller than 25 MB each. Together, the files contain more than 700,000 daily closing prices.
 
-On macOS / Linux, enter the project folder and run:
+- *Cramer Daily Stock Prices 2016-2018.xlsx*
+- *Cramer Daily Stock Prices 2019-2020.xlsx*
+- *Cramer Daily Stock Prices 2021-2022.xlsx*
+- *Cramer Daily Stock Prices 2023-2024.xlsx*
+- *Cramer Daily Stock Prices 2025-2026.xlsx*
 
-```sh
-source .venv/bin/activate
-python -m streamlit run app.py
-```
+I also added some calls I’d missed on the first pass to fix flat spots in the portfolio charts.
 
-On Windows:
+- *Cramer Archive Backfill.csv*
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+The first version was ready.
 
-## Using the app
+<img width="2670" height="1730" alt="image" src="https://github.com/user-attachments/assets/c11b8e1e-ae6d-4f03-8c2f-e3706551420a" />
 
-1. Enter a ticker in the top bar, or search for a company and open a matching result.
-2. Use **Ticker → Overview** to inspect prices, historical changes and fundamentals.
-3. Open **Financials** for annual or quarterly statements and growth comparisons.
-4. Open **News** for headlines and sentiment scores.
-5. Save instruments using the watchlist on the right.
-6. Switch to **Macro** for government yields, the world map, commodities and economic indicators.
-7. Use **AI brief** to generate and download a Markdown research packet.
+### Refining the program
 
-Yahoo ticker conventions apply. Examples include `AAPL`, `MSFT`, `BRK-B`, `NOVO-B.CO` and `^GSPC`.
+I added a few features to make the portfolios easier to compare.
 
-## Data sources
+- I thought a portfolio invested entirely in SPY was unrealistic, so I also added a 60/40 portfolio.
+- I added calculations for maximum drawdown, longest drawdown, volatility, and the Calmar ratio.
+- To even out time in the market, I added a button that lets each portfolio hold SPY on days when it would otherwise hold cash.
+- For fun, I also added an option to export the graph.
 
-| Data | Source |
-|---|---|
-| Instrument search and prices | Yahoo Finance via yfinance |
-| Fundamentals and financial statements | Yahoo Finance via yfinance |
-| Economic indicators | FRED |
-| International government yields | OECD series accessed through FRED |
-| Commodity futures histories | Yahoo Finance via yfinance |
-| News headlines | Google News RSS and Yahoo Finance RSS |
-| World map geometry | Natural Earth |
+# Results
 
-No API keys are required for the current implementation.
+Over the full ten years, the memes got it wrong. Following Cramer’s calls produced higher returns than doing the opposite. Buying and holding SPY still beat the Cramer portfolios, even when they held SPY on days they would otherwise have held cash.
 
-## Understanding the data
+<img width="2400" height="1080" alt="image" src="https://github.com/user-attachments/assets/15265475-0d73-4059-adf6-ac48529cdbea" />
 
-### Prices and historical changes
+The final year was an interesting exception. The portfolio that did the opposite of Cramer’s 1,000 clearest calls narrowly beat SPY when it invested its spare cash in SPY.
 
-Historical prices use provider split/dividend adjustments. Percentage changes are cumulative adjusted-close changes, not annualized returns.
+<img width="2400" height="1080" alt="image" src="https://github.com/user-attachments/assets/b5ac47f3-4621-4761-9579-89a5feaa8abc" />
 
-Each horizon uses a baseline trading close on or before its target calendar date. Insufficient history or a missing nearby baseline produces an unavailable result.
+Over the full ten years, Cramer’s trades still trailed a buy-and-hold SPY strategy on average. Even when the Cramer portfolios held SPY on days they would otherwise have held cash, they still finished behind SPY.
 
-Charts have fixed time ranges. Change the range using the selector beside
+<img width="2400" height="1080" alt="image" src="https://github.com/user-attachments/assets/93688c9b-b41b-4fc4-afc7-3a5e419ae949" />
+
+The holding period also mattered. Of the holding periods I tested, 60 trading sessions produced the highest return over the full ten years. Both shorter and longer holding periods produced lower returns.
+
+<img width="2240" height="1536" alt="image" src="https://github.com/user-attachments/assets/d4704092-210a-4658-8b21-796a62f20c25" />
+
+### Did Cramer’s advice sometimes work?
+
+Over one, three, and five years, Cramer’s calls did well compared with SPY and a global 60/40 portfolio. With a holding period of 60 trading sessions, the Cramer portfolio came close to matching SPY’s returns and had higher Sharpe and Calmar ratios.
+
+<img width="2480" height="1240" alt="image" src="https://github.com/user-attachments/assets/11a95865-0636-4dac-a903-6f03b7ab8976" />
+
+<img width="2320" height="1380" alt="image" src="https://github.com/user-attachments/assets/4b303460-5fe9-4bbb-81fe-596a278b4b1b" />
+
+All in all, winning with Cramer requires knowing the optimal holding period and getting lucky with market timing.
+
+### In conclusion
+
+After testing more than 24,000 calls, I’d still have done better over those ten years by holding SPY. I’ll keep scrolling past the memes... and holding SPY.
