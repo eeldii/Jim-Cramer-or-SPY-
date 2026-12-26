@@ -30,7 +30,7 @@ To evaluate the calls, I used ChatGPT to label each call by ticker, direction, s
 <img width="1458" height="808" alt="image" src="https://github.com/user-attachments/assets/5b5b9262-f742-4852-8deb-a9660c7b6eee" />
 
 
-Turns out he made a lot of calls. The list contained more than 24,000 calls over ten years.
+It turns out, he made a LOT of calls. The list contained more than 24,000 calls over ten years.
 
 Because there were so many, I filtered the list for strong buy or sell recommendations. The new Excel file contains the 1,000 calls that ChatGPT identified as the clearest buy or sell recommendations.
 
@@ -84,7 +84,7 @@ I added a few features to make the portfolios easier to compare.
 
 - I thought a portfolio invested entirely in SPY was unrealistic, so I also added a 60/40 portfolio.
 - I added calculations for maximum drawdown, longest drawdown, volatility, and the Calmar ratio.
-- To even out time in the market, I added a button that lets each portfolio hold SPY on days when it would otherwise hold cash.
+- To equalise the time each portfolio spends in the market, I added a button that lets each portfolio hold SPY on days when it would otherwise hold cash.
 - For fun, I also added an option to export the graph.
 
 # Results
@@ -117,4 +117,4 @@ All in all, winning with Cramer requires knowing the optimal holding period and 
 
 ### In conclusion
 
-After testing more than 24,000 calls, I’d still have done better over those ten years by holding SPY. I’ll keep scrolling past the memes... and holding SPY.
+After testing more than 24,000 calls, I’d still have done better over those ten years by holding SPY. I’ll keep scrolling past the memes ... and holding SPY.
